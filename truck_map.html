@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truck Zones & Dealerships Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+        .legend {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .legend-item {
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+        .leaflet-popup-content {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .popup-title {
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        .popup-address {
+            color: #666;
+            margin-bottom: 3px;
+        }
+        .popup-type {
+            color: #0066cc;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialize map centered on India
+        const map = L.map('map').setView([20.5937, 78.9629], 5);
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+        
+        // Truck Zones (Multibrand) - RED
+        const truckZones = [
+            {name: "Kalamassery Industrial Truck Cluster", address: "HMT Rd, Kalamassery Industrial Area, Ernakulam, Kerala 683503", city: "Kochi", lat: 10.0525, lon: 76.3275},
+            {name: "Eloor–Edayar Heavy Vehicle Belt", address: "Edayar Industrial Estate Rd, Eloor, Ernakulam, Kerala 683501", city: "Kochi", lat: 10.0833, lon: 76.2667},
+            {name: "Aluva NH-544 Truck Zone", address: "NH 544, Choondy, Aluva, Ernakulam, Kerala 683112", city: "Kochi", lat: 10.1081, lon: 76.3522},
+            {name: "Angamaly NH-544 CV Hub", address: "NH 544, Angamaly, Ernakulam, Kerala 683572", city: "Kochi", lat: 10.1911, lon: 76.3869},
+            {name: "Maradu Truck Repair Zone", address: "Service Rd, Maradu, Ernakulam, Kerala 682304", city: "Kochi", lat: 9.9653, lon: 76.2967},
+            {name: "Willingdon Island Port CV Area", address: "Willingdon Island, Kochi Port Trust, Kerala 682003", city: "Kochi", lat: 9.9661, lon: 76.2644},
+            {name: "Edappally NH-66 CV Belt", address: "NH 66, Edappally Toll, Kochi, Kerala 682024", city: "Kochi", lat: 10.0161, lon: 76.3081},
+            {name: "Thrikkakara Industrial CV Area", address: "Seaport–Airport Rd, Thrikkakara, Kochi, Kerala 682021", city: "Kochi", lat: 10.0172, lon: 76.3239},
+            {name: "Perumbavoor Truck Zone", address: "MC Rd, Perumbavoor, Ernakulam, Kerala 683542", city: "Kochi", lat: 10.1092, lon: 76.4742},
+            {name: "North Paravur CV Belt", address: "NH 66, North Paravur, Ernakulam, Kerala 683513", city: "Kochi", lat: 10.1528, lon: 76.2267},
+            {name: "Kakkanad Industrial Area", address: "Infopark Expressway, Kakkanad, Kochi, Kerala 682030", city: "Kochi", lat: 10.0081, lon: 76.3456},
+            {name: "Kumbalam NH-66 Truck Area", address: "NH 66, Kumbalam, Kochi, Kerala 682506", city: "Kochi", lat: 9.9217, lon: 76.2975},
+            {name: "Vyttila Mobility Hub CV Zone", address: "SA Rd, Vyttila, Kochi, Kerala 682019", city: "Kochi", lat: 9.9681, lon: 76.3119},
+            {name: "Palarivattom CV Service Area", address: "Palarivattom–Edappally Rd, Kochi, Kerala 682025", city: "Kochi", lat: 10.0056, lon: 76.3106},
+            {name: "Varapuzha NH-66 Truck Belt", address: "NH 66, Varapuzha, Ernakulam, Kerala 683517", city: "Kochi", lat: 10.1739, lon: 76.1706},
+            {name: "Aroor NH-66 CV Zone", address: "NH 66, Aroor, Alappuzha Dist., Kerala 688534", city: "Kochi", lat: 9.8658, lon: 76.3069},
+            {name: "Cheranallur Truck Area", address: "Cheranallur Rd, Kochi, Kerala 682034", city: "Kochi", lat: 10.0453, lon: 76.3358},
+            {name: "Kalamassery Port Access CV Area", address: "FACT Rd, Kalamassery, Kochi, Kerala 683501", city: "Kochi", lat: 10.0497, lon: 76.3136},
+            {name: "Aluva Periyar Bank Truck Zone", address: "Aluva–Perumbavoor Rd, Aluva, Kerala 683101", city: "Kochi", lat: 10.1161, lon: 76.3578},
+            {name: "Cochin Port Trailer Zone", address: "Cochin Port Trust Area, Kochi, Kerala 682009", city: "Kochi", lat: 9.9656, lon: 76.2508},
+            {name: "Wadala Truck Terminal Zone", address: "Anik–Wadala Link Rd, Wadala East, Mumbai 400037", city: "Mumbai", lat: 19.0178, lon: 72.8586},
+            {name: "Chembur Heavy Vehicle Area", address: "Vashi Naka Rd, Chembur East, Mumbai 400071", city: "Mumbai", lat: 19.0556, lon: 72.9019},
+            {name: "Kurla CV Repair Belt", address: "LBS Marg, Kurla West, Mumbai 400070", city: "Mumbai", lat: 19.0728, lon: 72.8826},
+            {name: "Sion–Trombay Truck Zone", address: "Trombay Rd, Deonar, Mumbai 400088", city: "Mumbai", lat: 19.0478, lon: 72.9056},
+            {name: "Andheri MIDC CV Area", address: "MIDC Rd No. 2, Andheri East, Mumbai 400093", city: "Mumbai", lat: 19.1136, lon: 72.8697},
+            {name: "Goregaon Link Rd CV Belt", address: "Link Rd, Goregaon East, Mumbai 400063", city: "Mumbai", lat: 19.1653, lon: 72.8489},
+            {name: "Mulund Checknaka Truck Zone", address: "LBS Marg, Mulund West, Mumbai 400080", city: "Mumbai", lat: 19.1722, lon: 72.9569},
+            {name: "Bhiwandi Transport Nagar", address: "Anjurphata Rd, Bhiwandi, Thane 421302", city: "Navi Mumbai", lat: 19.3006, lon: 73.0589},
+            {name: "Kalamboli Truck Terminal", address: "Sion–Panvel Hwy, Kalamboli, Navi Mumbai 410218", city: "Navi Mumbai", lat: 19.0356, lon: 73.1069},
+            {name: "JNPT Trailer Corridor", address: "JNPT Rd, Uran Phata, Navi Mumbai 400707", city: "Navi Mumbai", lat: 18.9778, lon: 72.9489},
+            {name: "Panvel CV Belt", address: "Old Mumbai–Pune Hwy, Panvel, Navi Mumbai 410206", city: "Navi Mumbai", lat: 18.9894, lon: 73.1103},
+            {name: "Uran Phata Trailer Area", address: "NH 348, Uran Phata, Navi Mumbai 400702", city: "Navi Mumbai", lat: 18.9833, lon: 72.9500},
+            {name: "Rabale TTC Industrial Area", address: "TTC Industrial Area, Rabale, Navi Mumbai 400701", city: "Navi Mumbai", lat: 19.1433, lon: 73.0158},
+            {name: "Kopar Khairane CV Area", address: "Thane–Belapur Rd, Kopar Khairane 400709", city: "Navi Mumbai", lat: 19.1031, lon: 73.0094},
+            {name: "Turbhe Truck Repair Zone", address: "Turbhe MIDC Rd, Navi Mumbai 400705", city: "Navi Mumbai", lat: 19.0692, lon: 73.0142},
+            {name: "Thane Wagle Estate", address: "Road No. 22, Wagle Estate, Thane 400604", city: "Thane", lat: 19.2069, lon: 72.9611},
+            {name: "Airoli Industrial Belt", address: "MIDC Rd, Airoli, Navi Mumbai 400708", city: "Navi Mumbai", lat: 19.1575, lon: 72.9956},
+            {name: "Vasai East Truck Area", address: "NH 48, Vasai East, Palghar 401208", city: "Mumbai", lat: 19.4642, lon: 72.8019},
+            {name: "Mira Rd CV Zone", address: "Western Express Hwy, Mira Rd East 401107", city: "Mumbai", lat: 19.2856, lon: 72.8742},
+            {name: "Dahisar Checknaka", address: "WE Hwy, Dahisar East, Mumbai 400068", city: "Mumbai", lat: 19.2542, lon: 72.8608},
+            {name: "Taloja MIDC", address: "MIDC Rd, Taloja, Navi Mumbai 410208", city: "Navi Mumbai", lat: 19.0033, lon: 73.1483},
+            {name: "Mahape MIDC", address: "TTC MIDC, Mahape, Navi Mumbai 400710", city: "Navi Mumbai", lat: 19.1197, lon: 73.0253},
+            {name: "Vashi Truck Service Area", address: "Palm Beach Rd, Vashi, Navi Mumbai 400703", city: "Navi Mumbai", lat: 19.0764, lon: 72.9992},
+            {name: "Ulwe Trailer Belt", address: "NH 348A, Ulwe, Navi Mumbai 410206", city: "Navi Mumbai", lat: 18.9967, lon: 73.0281},
+            {name: "Nhava Sheva Port Road", address: "JNPT Port Rd, Navi Mumbai 400707", city: "Navi Mumbai", lat: 18.9500, lon: 72.9833},
+            {name: "Kalyan Bypass CV Zone", address: "Kalyan–Shil Rd, Kalyan East 421306", city: "Mumbai", lat: 19.2403, lon: 73.1597},
+            {name: "Dombivli MIDC", address: "Phase II, Dombivli East 421203", city: "Mumbai", lat: 19.2167, lon: 73.0883},
+            {name: "Ambernath Industrial Area", address: "MIDC Rd, Ambernath East 421506", city: "Mumbai", lat: 19.2019, lon: 73.1922},
+            {name: "Badlapur Truck Zone", address: "Karjat Rd, Badlapur East 421503", city: "Mumbai", lat: 19.1556, lon: 73.2650},
+            {name: "Bhandup Truck Belt", address: "LBS Marg, Bhandup West 400078", city: "Mumbai", lat: 19.1439, lon: 72.9347},
+            {name: "Manali Industrial CV Zone", address: "Manali New Town Rd, Chennai 600068", city: "Chennai", lat: 13.1644, lon: 80.2614},
+            {name: "Ennore Port CV Area", address: "Ennore Port Rd, Chennai 600057", city: "Chennai", lat: 13.2228, lon: 80.3017},
+            {name: "Ambattur Industrial Estate", address: "Ambattur Estate Rd, Chennai 600058", city: "Chennai", lat: 13.1143, lon: 80.1548},
+            {name: "Madhavaram Truck Terminal", address: "GNT Rd, Madhavaram, Chennai 600060", city: "Chennai", lat: 13.1481, lon: 80.2314},
+            {name: "Poonamallee High Rd CV Zone", address: "Poonamallee High Rd, Chennai 600056", city: "Chennai", lat: 13.0769, lon: 80.2036},
+            {name: "Oragadam SIPCOT", address: "SIPCOT Oragadam, Chennai 602105", city: "Chennai", lat: 12.8978, lon: 79.9539},
+            {name: "Sriperumbudur SIPCOT", address: "SIPCOT Industrial Park, 602105", city: "Chennai", lat: 12.9700, lon: 79.9450},
+            {name: "Perambur CV Area", address: "Perambur Barracks Rd, Chennai 600011", city: "Chennai", lat: 13.1115, lon: 80.2419},
+            {name: "Tambaram GST Road", address: "GST Rd, Tambaram, Chennai 600045", city: "Chennai", lat: 12.9249, lon: 80.1000},
+            {name: "Guindy Industrial Estate", address: "SIDCO Industrial Estate, Guindy 600032", city: "Chennai", lat: 13.0067, lon: 80.2206},
+            {name: "Red Hills CV Belt", address: "Red Hills High Rd, Chennai 600052", city: "Chennai", lat: 13.1608, lon: 80.1833},
+            {name: "Avadi Industrial Area", address: "Avadi–Poonamallee Rd, Chennai 600054", city: "Chennai", lat: 13.1150, lon: 80.1097},
+            {name: "Kolathur Truck Zone", address: "Kolathur Main Rd, Chennai 600099", city: "Chennai", lat: 13.1317, lon: 80.2167},
+            {name: "Porur Bypass CV Area", address: "Mount–Poonamallee Rd, Porur 600116", city: "Chennai", lat: 13.0358, lon: 80.1564},
+            {name: "Sholavaram Truck Area", address: "SH-50, Sholavaram, Chennai 600067", city: "Chennai", lat: 13.2478, lon: 80.1756},
+            {name: "Minjur Port Access", address: "Minjur–Ennore Rd, Chennai 601203", city: "Chennai", lat: 13.2792, lon: 80.2594},
+            {name: "Kattupalli Port Area", address: "Kattupalli Port Rd, Chennai 601201", city: "Chennai", lat: 13.2319, lon: 80.3125},
+            {name: "Tondiarpet CV Zone", address: "Tondiarpet High Rd, Chennai 600081", city: "Chennai", lat: 13.1239, lon: 80.2856},
+            {name: "Saidapet Truck Belt", address: "Anna Salai, Saidapet 600015", city: "Chennai", lat: 13.0214, lon: 80.2236},
+            {name: "Chromepet GST Rd", address: "GST Rd, Chromepet, Chennai 600044", city: "Chennai", lat: 12.9517, lon: 80.1428},
+            {name: "Padi Industrial Estate", address: "Padi Industrial Estate, Chennai 600050", city: "Chennai", lat: 13.1225, lon: 80.2083},
+            {name: "Villivakkam CV Area", address: "Villivakkam Rd, Chennai 600049", city: "Chennai", lat: 13.1111, lon: 80.2072},
+            {name: "Thiruvottiyur CV Zone", address: "Thiruvottiyur High Rd 600019", city: "Chennai", lat: 13.1639, lon: 80.3033},
+            {name: "Perungudi OMR CV Area", address: "OMR, Perungudi, Chennai 600096", city: "Chennai", lat: 12.9611, lon: 80.2428},
+            {name: "Thoraipakkam CV Zone", address: "OMR, Thoraipakkam 600097", city: "Chennai", lat: 12.9392, lon: 80.2331},
+            {name: "Kelambakkam CV Belt", address: "OMR, Kelambakkam 603103", city: "Chennai", lat: 12.7878, lon: 80.2267},
+            {name: "Vandalur Truck Area", address: "GST Rd, Vandalur 600048", city: "Chennai", lat: 12.8925, lon: 80.0806},
+            {name: "Pallavaram CV Zone", address: "GST Rd, Pallavaram 600043", city: "Chennai", lat: 12.9675, lon: 80.1481},
+            {name: "Nerkundram Truck Area", address: "Nerkundram Rd, Chennai 600107", city: "Chennai", lat: 13.0406, lon: 80.1919},
+            {name: "Mogappair Industrial Area", address: "Mogappair West, Chennai 600037", city: "Chennai", lat: 13.0886, lon: 80.1869},
+            {name: "Transport Nagar CV Area", address: "Transport Nagar, Sri Ganganagar 335001", city: "Sri Ganganagar", lat: 29.9039, lon: 73.8772},
+            {name: "RIICO Industrial Area", address: "RIICO Industrial Area, Sri Ganganagar 335002", city: "Sri Ganganagar", lat: 29.9150, lon: 73.8950},
+            {name: "Suratgarh Rd Truck Belt", address: "Suratgarh Rd, Sri Ganganagar 335001", city: "Sri Ganganagar", lat: 29.9100, lon: 73.8650},
+            {name: "Raisinghnagar Rd CV Area", address: "Raisinghnagar Rd, Sri Ganganagar 335001", city: "Sri Ganganagar", lat: 29.8900, lon: 73.8800},
+            {name: "NH-62 Fleet Zone", address: "NH-62, Sri Ganganagar 335001", city: "Sri Ganganagar", lat: 29.9200, lon: 73.9000},
+            {name: "Mormugao Port CV Area", address: "Harbour Rd, Mormugao, Goa 403803", city: "Goa", lat: 15.4000, lon: 73.8064},
+            {name: "Surathkal Port Belt", address: "NH 66, Surathkal, Mangalore 575014", city: "Mangalore", lat: 13.0067, lon: 74.7931},
+            {name: "Karwar Port CV Zone", address: "Baithkol Rd, Karwar 581301", city: "Karwar", lat: 14.8139, lon: 74.1292},
+            {name: "Vizag Port Area", address: "Port Area, Visakhapatnam 530035", city: "Visakhapatnam", lat: 17.6883, lon: 83.2722},
+            {name: "Kakinada Port Road", address: "Port Rd, Kakinada 533005", city: "Kakinada", lat: 16.9333, lon: 82.2444},
+            {name: "Paradip Port Area", address: "Port Rd, Paradip 754142", city: "Paradip", lat: 20.3158, lon: 86.6083},
+            {name: "Haldia Dock Complex", address: "Dock Rd, Haldia 721607", city: "Haldia", lat: 22.0258, lon: 88.0642},
+            {name: "Tuticorin VOC Port", address: "VOC Port Rd, Thoothukudi 628004", city: "Tuticorin", lat: 8.7642, lon: 78.1347},
+            {name: "Cuddalore Port Belt", address: "Cuddalore Port Rd, 607003", city: "Cuddalore", lat: 11.7500, lon: 79.7667},
+            {name: "Nagapattinam Port Area", address: "Port Rd, Nagapattinam 611001", city: "Nagapattinam", lat: 10.7656, lon: 79.8442},
+            {name: "Karaikal Port Area", address: "Port Rd, Karaikal 609602", city: "Karaikal", lat: 10.9258, lon: 79.8381},
+            {name: "Alappuzha Port CV Zone", address: "Port Rd, Alappuzha 688007", city: "Alappuzha", lat: 9.4981, lon: 76.3389},
+            {name: "Beypore Port Area", address: "Beypore Port Rd, Kozhikode 673015", city: "Kozhikode", lat: 11.1750, lon: 75.8094},
+            {name: "New Mangalore Port", address: "NMPT Rd, Mangalore 575010", city: "Mangalore", lat: 12.9231, lon: 74.8050},
+            {name: "Haldia Industrial Fleet Zone", address: "Haldia Industrial Area, 721607", city: "Haldia", lat: 22.0500, lon: 88.0800}
+        ];
+
+        // Dealerships - BLUE
+        const dealerships = [
+            {name: "Popular Mega Motors Pvt Ltd", address: "VV Towers, NH Byepass, Ernakulam, Kochi – 682024", city: "Kochi", brand: "Tata Motors (CV)", lat: 10.0089, lon: 76.3186},
+            {name: "Modi Motors (Tata Motors CV Dealer)", address: "Shop No 3, Crescent Business Square, Kherani Rd, Andheri East", city: "Mumbai", brand: "Tata Motors (CV)", lat: 19.1136, lon: 72.8697},
+            {name: "Maks Motors Pvt Ltd (Tata Motors CV)", address: "Pride Safal Tower, Dattaguru Society, Sion–Panvel Expwy, Govandi", city: "Mumbai", brand: "Tata Motors (CV)", lat: 19.0544, lon: 72.9128},
+            {name: "Kamal Motors (Tata Motors CV)", address: "Plot No 29, Shirwane, Sector-1, Nerul", city: "Navi Mumbai", brand: "Tata Motors (CV)", lat: 19.0333, lon: 73.0189},
+            {name: "Modi Motors – Palaspe Phata (Tata Motors CV)", address: "Survey No 68, Palaspe Phata", city: "Navi Mumbai", brand: "Tata Motors (CV)", lat: 19.0800, lon: 73.0500},
+            {name: "V S T Motors Pvt Ltd (Tata Motors CV)", address: "No 144, Gove Building, Anna Salai Rd", city: "Chennai", brand: "Tata Motors (CV)", lat: 13.0569, lon: 80.2433},
+            {name: "Popular Mega Motors – Periyar Nagar (Tata CV)", address: "Door No 661, Thiruvotriyur High Rd, Periyar Nagar", city: "Chennai", brand: "Tata Motors (CV)", lat: 13.1639, lon: 80.3033},
+            {name: "Popular Mega Motors – GST Road (Tata CV)", address: "No 15, AG Sekar Bldg, GST Rd", city: "Chennai", brand: "Tata Motors (CV)", lat: 12.9900, lon: 80.2200},
+            {name: "Popular Mega Motors – Kattupakkam (Tata CV)", address: "No 173, Mount Poonamallee Rd", city: "Chennai", brand: "Tata Motors (CV)", lat: 13.0400, lon: 80.1600},
+            {name: "V S T Motors – Poonamallee Bypass (Tata CV)", address: "Ground Floor, Poonamallee Bypass Rd", city: "Chennai", brand: "Tata Motors (CV)", lat: 13.0500, lon: 80.1800},
+            {name: "Popular Mega Motors – Ashok Nagar (Tata CV)", address: "No 59, Habib Towers, 100 Feet Rd, Ashok Nagar", city: "Chennai", brand: "Tata Motors (CV)", lat: 13.0333, lon: 80.2100},
+            {name: "Eicher Trucks & Buses – Sri Ganganagar Dealer", address: "Local showroom (authorised Eicher CV)", city: "Sri Ganganagar", brand: "Eicher", lat: 29.9039, lon: 73.8772}
+        ];
+
+        // Add red markers for truck zones
+        truckZones.forEach(zone => {
+            const marker = L.circleMarker([zone.lat, zone.lon], {
+                radius: 8,
+                fillColor: '#ff0000',
+                color: '#8B0000',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.7
+            }).addTo(map);
+            
+            marker.bindPopup(`
+                <div class="popup-title">${zone.name}</div>
+                <div class="popup-address">${zone.address}</div>
+                <div class="popup-type">Type: Multibrand Truck Zone</div>
+            `);
+        });
+
+        // Add blue markers for dealerships
+        dealerships.forEach(dealer => {
+            const marker = L.circleMarker([dealer.lat, dealer.lon], {
+                radius: 8,
+                fillColor: '#0000ff',
+                color: '#000080',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.7
+            }).addTo(map);
+            
+            marker.bindPopup(`
+                <div class="popup-title">${dealer.name}</div>
+                <div class="popup-address">${dealer.address}</div>
+                <div class="popup-type">Brand: ${dealer.brand}</div>
+            `);
+        });
+
+        // Add legend
+        const legend = L.control({position: 'topright'});
+        legend.onAdd = function(map) {
+            const div = L.DomUtil.create('div', 'legend');
+            div.innerHTML = `
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #ff0000;"></div>
+                    <span>Multibrand Truck Zones (${truckZones.length})</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #0000ff;"></div>
+                    <span>Dealerships (${dealerships.length})</span>
+                </div>
+            `;
+            return div;
+        };
+        legend.addTo(map);
+
+        // Fit bounds to show all markers
+        const allPoints = [...truckZones, ...dealerships].map(p => [p.lat, p.lon]);
+        if (allPoints.length > 0) {
+            map.fitBounds(allPoints, {padding: [50, 50]});
+        }
+    </script>
+</body>
+</html>
